@@ -1,0 +1,45 @@
+# Copy to config.yaml and edit. Secrets are NEVER put here: they come from environment variables
+# (the *_env keys below only name the variable). Inline secrets make the config fail to load.
+data_dir: data                 # db, work files, review queue, packets, logs
+sources_file: sources.yaml     # the footage allowlist (see sources.example.yaml)
+
+profile: {width: 1080, height: 1920, fps: 30, crf: 20, preset: veryfast}
+budget: {min_total_s: 35, max_total_s: 55}
+
+ollama: {base_url: "http://localhost:11434", model: "qwen2.5:14b-instruct", timeout_s: 300}
+format: clips                  # clips = pure cuts + subtitles (no narration); commentary = AI narration + clips
+clips: {min_s: 15, max_s: 59, max_shorts: 3, window_before_s: 60, window_after_s: 120, hook_seconds: 0,
+        heat_weight: 0.4, playbook: null,
+        question_layout: auto, answer_layout: auto}   # auto | speaker | stack | split | wide   # playbook: name of data/playbooks/<name>.md
+language: en                   # en or tr: transcription, narration, voice and captions (tr uses edge-tts voices)
+whisper_model: large-v3        # "medium" or "small" if VRAM is limited
+whisper_device: auto           # auto | cuda | cpu
+tts: {provider: kokoro, voice: af_heart}   # or provider: edge, voice: en-US-AndrewNeural (unofficial service)
+images:
+  providers: [wikimedia, openverse]         # add "pexels" if you set PEXELS_API_KEY
+  user_agent: "shorts-pipeline/0.1 (you@example.com)"   # Wikimedia asks for contact info
+face: {backend: mediapipe, alpha: 0.3}
+# Captions: big condensed caps, 1-3 words, yellow active word, at 80% height (below the face)
+subtitles: {font: Anton, font_size: 150, center_y_ratio: 0.80, words_max: 3, highlight: "#FFE600", pop: true}
+
+youtube_api_key_env: YOUTUBE_API_KEY
+pexels_api_key_env: PEXELS_API_KEY
+
+publish:
+  enabled: [manual]            # manual = posting packet. API publishers: youtube | tiktok | instagram
+  youtube_privacy: private
+  disclose_synthetic: true
+  # instagram_video_base_url: "https://media.example.com/shorts"   # your own public host for approved videos
+
+niches:
+  demo:
+    description: "commentary on local transit and infrastructure news"
+    keywords: [transit, infrastructure, budget]
+    channel_ids: []            # empty = every channel in sources.yaml
+    hashtags: [news, explained]
+    heatmap_fallback: middle   # middle | skip
+    structure_weights:
+      hook_quote_context_quote_take: 3
+      claim_evidence: 2
+      explainer: 2
+      two_sides: 1

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shorts Pipeline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">▶</span><div><b>SHORTS</b><span class="brand-sub">PIPELINE</span></div></div>
+    <nav>
+      <button class="nav active" data-view="generator"><span class="num">01</span>Clip generator</button>
+      <button class="nav" data-view="library"><span class="num">02</span>Library / Review</button>
+      <button class="nav" data-view="playbooks"><span class="num">03</span>Playbooks</button>
+      <button class="nav" data-view="settings"><span class="num">04</span>Settings</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="label">DATA FOLDER</div>
+      <div id="foot-data" class="mono small dim wrap">…</div>
+    </div>
+  </aside>
+
+  <main>
+    <div id="banner" class="banner hidden"></div>
+
+    <!-- 01 GENERATOR -->
+    <section id="view-generator" class="view active">
+      <header class="page-head"><h1>Clip generator</h1><p class="dim">Paste a YouTube link or pick a video file, press Generate, then review the Shorts below.</p></header>
+      <div class="card pad">
+        <div class="label">VIDEO LINK OR FILE</div>
+        <div class="row">
+          <input id="g-target" type="text" class="grow" placeholder="https://www.youtube.com/watch?v=…  or  C:\Videos\podcast.mp4" spellcheck="false" autocomplete="off">
+          <button id="g-browse" class="btn">Browse…</button>
+        </div>
+        <div class="grid4">
+          <label class="field"><span class="label">LANGUAGE</span>
+            <select id="g-language"><option value="tr">Turkish (tr)</option><option value="en">English (en)</option></select></label>
+          <label class="field"><span class="label">PLAYBOOK</span>
+            <select id="g-playbook"><option value="none">none</option></select></label>
+          <label class="field"><span class="label">FORMAT</span>
+            <select id="g-format"><option value="clips">Clips (pure cuts + subtitles)</option><option value="commentary">Commentary (AI narration)</option></select></label>
+          <label class="check"><input id="g-fake" type="checkbox"><span>Fake run<small class="dim">no AI models, placeholder words</small></span></label>
+          <label class="check"><input id="g-testmode" type="checkbox"><span>Any channel (testing)<small class="dim">skips the sources.yaml allowlist; these Shorts can never be approved or published</small></span></label>
+        </div>
+        <details class="adv"><summary>Advanced</summary>
+          <div class="grid2">
+            <label class="field"><span class="label">TOPIC (OPTIONAL)</span><input id="g-topic" type="text" placeholder="one line about what the video is about"></label>
+            <label class="field"><span class="label">START SECOND (OPTIONAL)</span><input id="g-start" type="number" min="0" step="1" placeholder="auto: most-replayed moment"></label>
+          </div>
+        </details>
+        <div class="row end">
+          <button id="g-generate" class="btn primary big">Generate Shorts</button>
+        </div>
+      </div>
+
+      <div id="g-live" class="card pad hidden">
+        <div class="row between">
+          <div><div class="label">LIVE ANALYSIS</div><div id="g-status" class="status-line">Starting…</div></div>
+          <div class="row"><span id="g-elapsed" class="mono dim">0:00</span><button id="g-stop" class="btn danger">Stop</button></div>
+        </div>
+        <ol id="g-stages" class="stages"></ol>
+        <div id="g-error" class="errbox hidden"></div>
+        <details class="syslog"><summary>System log <span id="g-lines" class="dim mono small"></span></summary><pre id="g-log" class="log"></pre></details>
+      </div>
+
+      <div id="g-queue" class="hidden"></div>
+
+      <div id="g-results" class="hidden">
+        <div class="row between"><h2>Generated Shorts <span id="g-run" class="mono dim small"></span></h2></div>
+        <div id="g-grid" class="shorts-grid"></div>
+      </div>
+    </section>
+
+    <!-- 02 LIBRARY -->
+    <section id="view-library" class="view">
+      <header class="page-head row between">
+        <div><h1>Library / Review</h1><p class="dim">Every Short that has been made. Nothing is published until you approve it.</p></div>
+        <div class="row"><button id="l-refresh" class="btn">Refresh</button><button id="l-folder" class="btn">Open data folder</button></div>
+      </header>
+      <div id="l-filters" class="chips">
+        <button class="chip active" data-status="">All</button>
+        <button class="chip" data-status="review">Review</button>
+        <button class="chip" data-status="approved">Approved</button>
+        <button class="chip" data-status="rejected">Rejected</button>
+        <button class="chip" data-status="published">Published</button>
+      </div>
+      <div id="l-empty" class="empty hidden">No Shorts here yet. Generate some on the first tab.</div>
+      <div id="l-grid" class="shorts-grid"></div>
+    </section>
+
+    <!-- 03 PLAYBOOKS -->
+    <section id="view-playbooks" class="view">
+      <header class="page-head"><h1>Playbooks</h1><p class="dim">A playbook tells the AI what makes a good Short in your niche. Read it, edit anything you disagree with.</p></header>
+      <div class="split-pane">
+        <div class="card pad">
+          <div class="label">YOUR PLAYBOOKS</div>
+          <ul id="p-list" class="plist"></ul>
+          <div id="p-none" class="dim small hidden">None yet — build one below.</div>
+        </div>
+        <div class="card pad">
+          <div class="row between"><div class="label">EDITOR <span id="p-current" class="mono"></span></div>
+            <button id="p-save" class="btn primary" disabled>Save</button></div>
+          <textarea id="p-text" class="editor" spellcheck="false" placeholder="Choose a playbook on the left." disabled></textarea>
+        </div>
+      </div>
+      <div class="card pad">
+        <h2>Build a new playbook</h2>
+        <p class="dim small">Learns from the most-viewed Shorts of a niche. Needs the YouTube API key (see Settings) and Ollama running.</p>
+        <div class="grid4">
+          <label class="field"><span class="label">NAME</span><input id="pb-name" type="text" placeholder="football" maxlength="40"></label>
+          <label class="field"><span class="label">LANGUAGE</span><select id="pb-language"><option value="tr">Turkish (tr)</option><option value="en">English (en)</option></select></label>
+          <label class="field"><span class="label">REGION</span><input id="pb-region" type="text" placeholder="TR" maxlength="2"></label>
+          <label class="check"><input id="pb-captions" type="checkbox"><span>Read opening lines<small class="dim">uses subtitles via yt-dlp</small></span></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span class="label">HASHTAGS — ONE PER LINE (OR PASTE THEM)</span><textarea id="pb-hashtags" rows="4" placeholder="#beşiktaş&#10;#galatasaray&#10;#süperlig"></textarea></label>
+          <label class="field"><span class="label">SEARCH QUERIES — ONE PER LINE (OPTIONAL)</span><textarea id="pb-queries" rows="4" placeholder="futbol yorum&#10;süper lig tartışma"></textarea></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span class="label">NEWEST SHORTS PER HASHTAG</span><input id="pb-recent" type="number" min="0" max="50" value="15"></label>
+          <label class="field"><span class="label">STUDY HOW N SHORTS WERE CUT</span><input id="pb-study" type="number" min="0" max="100" value="20"><small class="dim">finds each Short's long video and compares them (~30 s each; subtitles only)</small></label>
+        </div>
+        <label class="field"><span class="label">NICHE DESCRIPTION (OPTIONAL)</span><input id="pb-niche" type="text" placeholder="Turkish football talk shows"></label>
+        <div class="row end"><button id="pb-build" class="btn primary">Build playbook</button></div>
+        <div id="pb-live" class="hidden">
+          <div class="row between"><div id="pb-status" class="status-line"></div><button id="pb-stop" class="btn danger">Stop</button></div>
+          <pre id="pb-log" class="log"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 SETTINGS -->
+    <section id="view-settings" class="view">
+      <header class="page-head"><h1>Settings</h1><p class="dim">Common options from <span id="s-path" class="mono"></span>. They are checked before saving.</p></header>
+      <div id="s-error" class="errbox hidden"></div>
+      <div id="s-form"></div>
+      <div class="row end"><button id="s-save" class="btn primary">Save settings</button></div>
+      <div class="card pad">
+        <h2>Raw config.yaml</h2>
+        <p class="dim small">For anything not in the form above. Saving checks it with the same loader the pipeline uses; a backup is kept as config.yaml.bak.</p>
+        <textarea id="s-raw" class="editor tall" spellcheck="false"></textarea>
+        <div class="row end"><button id="s-save-raw" class="btn">Save raw YAML</button></div>
+      </div>
+      <div class="card pad">
+        <h2>Where things are</h2>
+        <div class="kv"><span class="label">DATA FOLDER</span><span id="s-data" class="mono wrap"></span><button id="s-open-data" class="btn">Open in Explorer</button></div>
+        <div class="kv"><span class="label">PROJECT FOLDER</span><span id="s-project" class="mono wrap"></span><button id="s-open-project" class="btn">Open in Explorer</button></div>
+        <div class="kv"><span class="label">YOUTUBE API KEY</span><span id="s-key" class="mono"></span><span class="dim small">The key itself is never shown. Set it with: setx YOUTUBE_API_KEY "…" and restart the app.</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Jobs dock -->
+<div id="dock" class="dock hidden">
+  <div class="dock-head"><span class="label">JOBS</span><button id="dock-toggle" class="icon-btn" title="Hide">–</button></div>
+  <div id="dock-list"></div>
+</div>
+
+<!-- Re-cut dialog -->
+<dialog id="dlg-recut">
+  <form method="dialog" class="dlg-inner" id="rc-form">
+    <div class="row between"><h2>Re-cut <span id="rc-key" class="mono small dim"></span></h2><button type="button" class="icon-btn" data-close="dlg-recut">✕</button></div>
+    <div class="rc-body">
+      <div class="rc-left">
+        <div class="label">TRANSCRIPT <span class="dim">(click a line to fill the focused range box · Q = question, &gt;&gt; = answer)</span></div>
+        <div id="rc-transcript" class="transcript"></div>
+      </div>
+      <div class="rc-right">
+        <label class="field"><span class="label">QUESTION SENTENCES</span><input id="rc-question" type="text" placeholder="21-22  (or none)"></label>
+        <label class="field"><span class="label">ANSWER SENTENCES</span><input id="rc-answer" type="text" placeholder="23-30"></label>
+        <label class="field"><span class="label">QUESTION LAYOUT</span><select id="rc-qlayout"></select></label>
+        <label class="field"><span class="label">ANSWER LAYOUT</span><select id="rc-alayout"></select></label>
+        <label class="field"><span class="label">HOOK TEXT</span><input id="rc-hook" type="text" placeholder="on-screen title"></label>
+        <label class="check"><input id="rc-nophotos" type="checkbox"><span>No photo cards</span></label>
+        <label class="check"><input id="rc-fake" type="checkbox"><span>Test mode (placeholder photos)</span></label>
+        <p class="dim small">Layouts: <b>auto</b> lets the pipeline decide · <b>speaker</b> crop on the speaker · <b>stack</b> full frame on top, speaker below · <b>split</b> two halves · <b>wide</b> the whole frame.</p>
+        <div class="row end"><button type="button" class="btn" data-close="dlg-recut">Cancel</button><button type="button" id="rc-go" class="btn primary">Re-cut</button></div>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Reject dialog -->
+<dialog id="dlg-reject">
+  <form method="dialog" class="dlg-inner narrow">
+    <h2>Reject this Short?</h2>
+    <label class="field"><span class="label">REASON</span><input id="rj-reason" type="text" placeholder="e.g. wrong moment, bad crop"></label>
+    <div class="row end"><button type="button" class="btn" data-close="dlg-reject">Cancel</button><button type="button" id="rj-go" class="btn danger">Reject</button></div>
+  </form>
+</dialog>
+
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

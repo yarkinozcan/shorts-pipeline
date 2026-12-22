@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shorts-pipeline"
+version = "0.1.0"
+description = "Rights-cleared commentary Shorts pipeline with a mandatory human review gate"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2.5",
+  "pyyaml>=6.0",
+  "requests>=2.31",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.8,<5",
+]
+
+[project.optional-dependencies]
+ml = ["faster-whisper>=1.0", "kokoro>=0.9", "soundfile", "mediapipe", "edge-tts>=6.1", "yt-dlp"]
+publish = ["google-api-python-client", "google-auth", "google-auth-oauthlib"]
+app = ["pywebview>=5"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+shorts-pipeline = "shorts_pipeline.main:main"
+shorts-app = "shorts_pipeline.app.main:main"
+
+[tool.setuptools.packages.find]
+include = ["shorts_pipeline*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+[tool.setuptools.package-data]
+"shorts_pipeline.app" = ["ui/*"]

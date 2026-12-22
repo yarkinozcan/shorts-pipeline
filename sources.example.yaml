@@ -1,0 +1,25 @@
+# The ONLY footage the pipeline may use. A channel is listed here only if you can prove the right to reuse it.
+# rights_basis: own | permission | cc_by
+# evidence is REQUIRED: a licence URL, the path to a saved permission email, a contract reference, ...
+sources:
+  - channel_id: UCxxxxxxxxxxxxxxxxxxxxxx          # your own channel (find it in YouTube Studio > Settings > Channel)
+    name: My Own Channel
+    rights_basis: own
+    evidence: "I own this channel (YouTube Studio account owner)."
+    credit_text: "My Own Channel"
+    url: https://www.youtube.com/channel/UCxxxxxxxxxxxxxxxxxxxxxx
+    # Optional: creator-supplied/original files are used before any download. video_id -> local path
+    local_files:
+      EXAMPLEid01: /path/to/original-footage.mp4
+
+  - channel_id: UCyyyyyyyyyyyyyyyyyyyyyy          # a creator who gave you written permission
+    name: Friendly Creator
+    rights_basis: permission
+    evidence: "docs/permissions/friendly-creator-2026-01-12.eml (written permission to reuse clips with credit)"
+    credit_text: "Friendly Creator (used with permission)"
+
+  - channel_id: UCzzzzzzzzzzzzzzzzzzzzzz          # a channel that publishes under CC BY (check each video's licence)
+    name: Open Channel
+    rights_basis: cc_by
+    evidence: "https://www.youtube.com/t/creative_commons ; channel states CC BY on all uploads, checked 2026-01-12"
+    credit_text: "Open Channel (CC BY 3.0)"

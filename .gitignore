@@ -1,0 +1,13 @@
+data/
+__pycache__/
+*.pyc
+.venv/
+config.yaml
+sources.yaml
+*.egg-info/
+models/
+.pytest_cache/
+config.yaml.bak
+*.log
+.env
+*.study.json
